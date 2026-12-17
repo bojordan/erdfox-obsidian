@@ -1,0 +1,112 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, mkdtemp, mkdir, writeFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { root, loadPalettes, loadUpstream, parsePalette, variables, blend, defaults, className } from "../scripts/palettes.mjs";
+import { generate, generatePreview } from "../scripts/build.mjs";
+import { vendor } from "../scripts/sync.mjs";
+
+const palettes = await loadPalettes();
+const upstream = await loadUpstream();
+const sageText = await readFile(path.join(root, "palettes", "erdfox-sage.json"), "utf8");
+
+test("every listed Erdfox variant is vendored with its mode", () => {
+  assert.equal(palettes.length, 17);
+  assert.deepEqual(palettes.map(p => p.id), upstream.variants);
+  assert.match(upstream.commit, /^[0-9a-f]{40}$/);
+  for (const p of palettes) assert.equal(p.type, /-light(-soft)?$/.test(p.id) ? "light" : "dark", p.id);
+});
+
+test("parser rejects palettes that don't match schema 1", () => {
+  const sage = JSON.parse(sageText);
+  const broken = edit => JSON.stringify(edit(structuredClone(sage)));
+  assert.throws(() => parsePalette(sageText, "desert"), /id is sage/);
+  assert.throws(() => parsePalette(broken(p => { p.schema = 2; return p; }), "sage"), /unsupported schema/);
+  assert.throws(() => parsePalette(broken(p => { delete p.syntax.tag; return p; }), "sage"), /syntax\.tag/);
+  assert.throws(() => parsePalette(broken(p => { p.accent.base = "#83a88a80"; return p; }), "sage"), /accent\.base/);
+  assert.throws(() => parsePalette(broken(p => { p.border = "red"; return p; }), "sage"), /border/);
+});
+
+for (const p of palettes) {
+  test(`${p.id}: roles map onto Obsidian variables`, () => {
+    const v = variables(p);
+    assert.equal(v["--background-primary"], p.background.base);
+    assert.equal(v["--background-secondary"], p.background.sunken);
+    assert.equal(v["--text-normal"], p.foreground.base);
+    assert.equal(v["--h1-color"], p.foreground.strong);
+    assert.equal(v["--interactive-accent"], p.accent.base);
+    assert.equal(v["--interactive-accent-hover"], p.accent.hover);
+    assert.equal(v["--text-on-accent"], p.accent.foreground);
+    assert.equal(v["--nav-item-background-active"], p.selection.onSunken);
+    assert.equal(v["--text-selection"], p.selection.base);
+    assert.equal(v["--color-blue"], p.hue.blue);
+    assert.equal(v["--color-purple"], p.hue.magenta);
+    assert.equal(v["--code-string"], p.syntax.string);
+    assert.equal(v["--code-tag"], p.syntax.tag);
+    assert.equal(v["--background-modifier-error"], blend(p.background.base, p.status.error, p.type === "light" ? 0.16 : 0.20));
+    assert.ok(Object.keys(v).length >= 130);
+    assert.ok(Object.values(v).every(value => typeof value === "string" && value.length > 0));
+  });
+}
+
+test("stylesheet scopes every palette to its mode and offers it in Style Settings", async () => {
+  const css = await generate();
+  const settings = css.match(/\/\* @settings\n([\s\S]*?)\*\//)?.[1];
+  assert.ok(settings, "Style Settings block");
+  const [light, dark] = settings.split("  - id: erdfox-dark-palette");
+  for (const p of palettes) {
+    assert.ok((p.type === "light" ? light : dark).includes(`value: ${className(p.id)}\n`), p.id);
+    assert.ok(!(p.type === "light" ? dark : light).includes(`value: ${className(p.id)}\n`), p.id);
+    assert.ok(css.includes(`\nbody.theme-${p.type}.${className(p.id)} {\n`), p.id);
+  }
+  assert.match(css, new RegExp(`body\\.theme-light,\\nbody\\.theme-light\\.${className(defaults.light)} \\{`));
+  assert.match(css, new RegExp(`body\\.theme-dark,\\nbody\\.theme-dark\\.${className(defaults.dark)} \\{`));
+  assert.match(light, new RegExp(`default: ${className(defaults.light)}\\n`));
+  assert.match(dark, new RegExp(`default: ${className(defaults.dark)}\\n`));
+});
+
+test("stylesheet is self-contained and licensed", async () => {
+  const css = await generate();
+  assert.equal((css.match(/@font-face/g) || []).length, 6);
+  assert.doesNotMatch(css, /url\(["']?https?:|@import|[A-Z]:\\|\/Users\/|\/home\//i);
+  assert.match(css, /Erdfox is derived from the Nordfox theme/);
+  assert.match(css, /Copyright \(c\) 2021 James Simpson/);
+  assert.match(css, /SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.ok(css.includes(upstream.commit));
+});
+
+test("preview offers every palette with its mode", async () => {
+  const html = await generatePreview();
+  for (const p of palettes) assert.ok(html.includes(`<option value="${p.id}" data-mode="${p.type}">${p.name}</option>`), p.id);
+});
+
+test("sync vendors the listed palettes, drops unlisted ones and records the commit", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "erdfox-sync-"));
+  try {
+    const source = path.join(dir, "source"), target = path.join(dir, "target");
+    await mkdir(source); await mkdir(target);
+    await writeFile(path.join(source, "erdfox-sage.json"), sageText.replace(/\n/g, "\r\n"));
+    await writeFile(path.join(source, "erdfox-desert.json"), sageText);
+    await writeFile(path.join(target, "erdfox-retired.json"), "{}");
+    await writeFile(path.join(target, "upstream.json"), JSON.stringify({ repository: "r", commit: "old", variants: ["sage"] }));
+    const result = await vendor({ source, target, commit: "abc123" });
+    assert.deepEqual(result, { copied: ["erdfox-sage.json"], removed: ["erdfox-retired.json"] });
+    assert.deepEqual((await readdir(target)).sort(), ["erdfox-sage.json", "upstream.json"]);
+    assert.equal(await readFile(path.join(target, "erdfox-sage.json"), "utf8"), sageText.replace(/\r\n/g, "\n"));
+    assert.deepEqual(JSON.parse(await readFile(path.join(target, "upstream.json"), "utf8")), { repository: "r", commit: "abc123", variants: ["sage"] });
+    await writeFile(path.join(target, "upstream.json"), JSON.stringify({ variants: ["desert"] }));
+    await assert.rejects(vendor({ source, target, commit: "x" }), /id is sage/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("manifest and package versions agree", async () => {
+  const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+  assert.equal(manifest.version, pkg.version);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  for (const key of ["name", "author", "minAppVersion"]) assert.ok(manifest[key]);
+  assert.equal(manifest.name, "Erdfox");
+});
