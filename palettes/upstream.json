@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/bojordan/erdfox-vscode",
+  "commit": "5e606629294cd2ae3687cc35a4189378fc7837a0",
+  "directory": "palettes",
+  "schema": 1,
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Bo Jordan",
+  "variants": [
+    "sage",
+    "sage-muted",
+    "desert",
+    "desert-muted",
+    "lichen",
+    "limestone",
+    "slate",
+    "sage-light",
+    "sage-light-soft",
+    "desert-light",
+    "desert-light-soft",
+    "lichen-light",
+    "lichen-light-soft",
+    "limestone-light",
+    "limestone-light-soft",
+    "slate-light",
+    "slate-light-soft"
+  ]
+}
