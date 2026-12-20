@@ -81,6 +81,9 @@ export function variables({ type, background: b, border, foreground: f, selectio
   set(b.raised, "background-modifier-form-field interactive-normal menu-background table-header-background");
   set(b.overlay, "background-modifier-hover background-modifier-active-hover interactive-hover nav-item-background-hover code-bracket-background");
   set(border, "background-modifier-border background-modifier-border-hover menu-border-color modal-border-color tab-divider-color tab-outline-color titlebar-border-color status-bar-border-color nav-indentation-guide-color hr-color table-border-color table-header-border-color checkbox-border-color code-border-color");
+  // Workspace chrome (pane dividers, tab/title/status bar outlines) uses a softer line in dark
+  // palettes: the border blended 40% toward the sidebar background. Content borders keep `border`.
+  set(light ? border : blend(border, b.sunken, 0.4), "divider-color tab-divider-color tab-outline-color titlebar-border-color status-bar-border-color");
   set(f.base, "text-normal caret-color nav-item-color-active nav-item-color-selected nav-item-color-hover tab-text-color-active tab-text-color-focused-active tab-text-color-focused-active-current titlebar-text-color-focused nav-heading-color nav-heading-color-hover icon-color-hover icon-color-focused inline-title-color graph-text");
   set(f.muted, "text-muted nav-item-color tab-text-color tab-text-color-focused titlebar-text-color status-bar-text-color nav-heading-color-collapsed nav-heading-color-collapsed-hover nav-collapse-icon-color icon-color blockquote-color");
   set(f.faint, "text-faint input-placeholder-color nav-collapse-icon-color-collapsed heading-formatting");
