@@ -54,6 +54,11 @@ settings:
         value: erdfox-limestone
       - label: Slate
         value: erdfox-slate
+  - id: erdfox-dark-swap
+    title: Lighter sidebar, darker document (dark palettes)
+    description: Swaps the document and sidebar backgrounds of the dark palette.
+    type: class-toggle
+    default: false
 */
 
 body {
@@ -2980,6 +2985,181 @@ body.theme-light.erdfox-slate-light-soft {
   --hr-thickness: 1px;
   --link-unresolved-opacity: 1;
   --callout-blend-mode: normal;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-sage {
+  --background-primary: #252925;
+  --background-primary-alt: #252925;
+  --tab-background-active: #252925;
+  --modal-background: #252925;
+  --search-result-background: #252925;
+  --code-background: #252925;
+  --background-secondary: #303631;
+  --background-secondary-alt: #303631;
+  --tab-container-background: #303631;
+  --titlebar-background: #303631;
+  --titlebar-background-focused: #303631;
+  --ribbon-background: #303631;
+  --ribbon-background-collapsed: #303631;
+  --status-bar-background: #303631;
+  --modal-sidebar-background: #303631;
+  --background-modifier-error: #423534;
+  --background-modifier-success: #3f473b;
+  --background-modifier-warning: #4c4a3c;
+  --color-base-00: #252925;
+  --color-base-05: #303631;
+  --background-modifier-success-rgb: 63, 71, 59;
+  --background-modifier-error-rgb: 66, 53, 52;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-sage-muted {
+  --background-primary: #262828;
+  --background-primary-alt: #262828;
+  --tab-background-active: #262828;
+  --modal-background: #262828;
+  --search-result-background: #262828;
+  --code-background: #262828;
+  --background-secondary: #323534;
+  --background-secondary-alt: #323534;
+  --tab-container-background: #323534;
+  --titlebar-background: #323534;
+  --titlebar-background-focused: #323534;
+  --ribbon-background: #323534;
+  --ribbon-background-collapsed: #323534;
+  --status-bar-background: #323534;
+  --modal-sidebar-background: #323534;
+  --background-modifier-error: #3c3839;
+  --background-modifier-success: #414542;
+  --background-modifier-warning: #4a4946;
+  --color-base-00: #262828;
+  --color-base-05: #323534;
+  --background-modifier-success-rgb: 65, 69, 66;
+  --background-modifier-error-rgb: 60, 56, 57;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-desert {
+  --background-primary: #2b2720;
+  --background-primary-alt: #2b2720;
+  --tab-background-active: #2b2720;
+  --modal-background: #2b2720;
+  --search-result-background: #2b2720;
+  --code-background: #2b2720;
+  --background-secondary: #393329;
+  --background-secondary-alt: #393329;
+  --tab-container-background: #393329;
+  --titlebar-background: #393329;
+  --titlebar-background-focused: #393329;
+  --ribbon-background: #393329;
+  --ribbon-background-collapsed: #393329;
+  --status-bar-background: #393329;
+  --modal-sidebar-background: #393329;
+  --background-modifier-error: #473430;
+  --background-modifier-success: #444537;
+  --background-modifier-warning: #514838;
+  --color-base-00: #2b2720;
+  --color-base-05: #393329;
+  --background-modifier-success-rgb: 68, 69, 55;
+  --background-modifier-error-rgb: 71, 52, 48;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-desert-muted {
+  --background-primary: #282825;
+  --background-primary-alt: #282825;
+  --tab-background-active: #282825;
+  --modal-background: #282825;
+  --search-result-background: #282825;
+  --code-background: #282825;
+  --background-secondary: #343431;
+  --background-secondary-alt: #343431;
+  --tab-container-background: #343431;
+  --titlebar-background: #343431;
+  --titlebar-background-focused: #343431;
+  --ribbon-background: #343431;
+  --ribbon-background-collapsed: #343431;
+  --status-bar-background: #343431;
+  --modal-sidebar-background: #343431;
+  --background-modifier-error: #3e3836;
+  --background-modifier-success: #43453f;
+  --background-modifier-warning: #4b4943;
+  --color-base-00: #282825;
+  --color-base-05: #343431;
+  --background-modifier-success-rgb: 67, 69, 63;
+  --background-modifier-error-rgb: 62, 56, 54;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-lichen {
+  --background-primary: #272826;
+  --background-primary-alt: #272826;
+  --tab-background-active: #272826;
+  --modal-background: #272826;
+  --search-result-background: #272826;
+  --code-background: #272826;
+  --background-secondary: #323531;
+  --background-secondary-alt: #323531;
+  --tab-container-background: #323531;
+  --titlebar-background: #323531;
+  --titlebar-background-focused: #323531;
+  --ribbon-background: #323531;
+  --ribbon-background-collapsed: #323531;
+  --status-bar-background: #323531;
+  --modal-sidebar-background: #323531;
+  --background-modifier-error: #443534;
+  --background-modifier-success: #40463c;
+  --background-modifier-warning: #4d493c;
+  --color-base-00: #272826;
+  --color-base-05: #323531;
+  --background-modifier-success-rgb: 64, 70, 60;
+  --background-modifier-error-rgb: 68, 53, 52;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-limestone {
+  --background-primary: #292823;
+  --background-primary-alt: #292823;
+  --tab-background-active: #292823;
+  --modal-background: #292823;
+  --search-result-background: #292823;
+  --code-background: #292823;
+  --background-secondary: #35342e;
+  --background-secondary-alt: #35342e;
+  --tab-container-background: #35342e;
+  --titlebar-background: #35342e;
+  --titlebar-background-focused: #35342e;
+  --ribbon-background: #35342e;
+  --ribbon-background-collapsed: #35342e;
+  --status-bar-background: #35342e;
+  --modal-sidebar-background: #35342e;
+  --background-modifier-error: #453532;
+  --background-modifier-success: #424639;
+  --background-modifier-warning: #4f493a;
+  --color-base-00: #292823;
+  --color-base-05: #35342e;
+  --background-modifier-success-rgb: 66, 70, 57;
+  --background-modifier-error-rgb: 69, 53, 50;
+}
+
+body.theme-dark.erdfox-dark-swap.erdfox-slate {
+  --background-primary: #26282b;
+  --background-primary-alt: #26282b;
+  --tab-background-active: #26282b;
+  --modal-background: #26282b;
+  --search-result-background: #26282b;
+  --code-background: #26282b;
+  --background-secondary: #323438;
+  --background-secondary-alt: #323438;
+  --tab-container-background: #323438;
+  --titlebar-background: #323438;
+  --titlebar-background-focused: #323438;
+  --ribbon-background: #323438;
+  --ribbon-background-collapsed: #323438;
+  --status-bar-background: #323438;
+  --modal-sidebar-background: #323438;
+  --background-modifier-error: #433537;
+  --background-modifier-success: #3f4640;
+  --background-modifier-warning: #484b41;
+  --color-base-00: #26282b;
+  --color-base-05: #323438;
+  --background-modifier-success-rgb: 63, 70, 64;
+  --background-modifier-error-rgb: 67, 53, 55;
 }
 
 @font-face {

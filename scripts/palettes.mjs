@@ -69,8 +69,24 @@ export async function loadPalettes() {
 export const className = id => `erdfox-${id}`;
 export const label = palette => palette.name.replace(/^Erdfox /, "");
 
+// Class for the "lighter sidebar, darker document" option of the dark palettes.
+export const swapClass = "erdfox-dark-swap";
+
+/** The palette with document and sidebar backgrounds exchanged, and the selection colors with them. */
+export function swapped(palette) {
+  const { background: b, selection: s } = palette;
+  // chromeBackground keeps the workspace dividers at the unswapped palette's muted color.
+  return { ...palette, chromeBackground: b.sunken, background: { ...b, base: b.sunken, sunken: b.base }, selection: { ...s, base: s.onSunken, onSunken: s.base } };
+}
+
+/** Only the variables that change when the palette's backgrounds are swapped. */
+export function swapVariables(palette) {
+  const normal = variables(palette);
+  return Object.fromEntries(Object.entries(variables(swapped(palette))).filter(([key, value]) => normal[key] !== value));
+}
+
 /** Maps an Erdfox palette onto Obsidian's CSS variables. */
-export function variables({ type, background: b, border, foreground: f, selection: s, accent: a, hue, status, syntax: x }) {
+export function variables({ type, background: b, border, foreground: f, selection: s, accent: a, hue, status, syntax: x, chromeBackground = b.sunken }) {
   const light = type === "light";
   const v = {};
   const set = (value, keys) => {
@@ -83,7 +99,7 @@ export function variables({ type, background: b, border, foreground: f, selectio
   set(border, "background-modifier-border background-modifier-border-hover menu-border-color modal-border-color tab-divider-color tab-outline-color titlebar-border-color status-bar-border-color nav-indentation-guide-color hr-color table-border-color table-header-border-color checkbox-border-color code-border-color");
   // Workspace chrome (pane dividers, tab/title/status bar outlines) uses a softer line in dark
   // palettes: the border blended 65% toward the sidebar background. Content borders keep `border`.
-  set(light ? border : blend(border, b.sunken, 0.65), "divider-color tab-divider-color tab-outline-color titlebar-border-color status-bar-border-color");
+  set(light ? border : blend(border, chromeBackground, 0.65), "divider-color tab-divider-color tab-outline-color titlebar-border-color status-bar-border-color");
   set(f.base, "text-normal caret-color nav-item-color-active nav-item-color-selected nav-item-color-hover tab-text-color-active tab-text-color-focused-active tab-text-color-focused-active-current titlebar-text-color-focused nav-heading-color nav-heading-color-hover icon-color-hover icon-color-focused inline-title-color graph-text");
   set(f.muted, "text-muted nav-item-color tab-text-color tab-text-color-focused titlebar-text-color status-bar-text-color nav-heading-color-collapsed nav-heading-color-collapsed-hover nav-collapse-icon-color icon-color blockquote-color");
   set(f.faint, "text-faint input-placeholder-color nav-collapse-icon-color-collapsed heading-formatting");

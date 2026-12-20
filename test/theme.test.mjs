@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdtemp, mkdir, writeFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { root, loadPalettes, loadUpstream, parsePalette, variables, blend, defaults, className } from "../scripts/palettes.mjs";
+import { root, loadPalettes, loadUpstream, parsePalette, variables, swapVariables, swapClass, blend, defaults, className } from "../scripts/palettes.mjs";
 import { generate, generatePreview } from "../scripts/build.mjs";
 import { vendor } from "../scripts/sync.mjs";
 
@@ -67,6 +67,21 @@ test("stylesheet scopes every palette to its mode and offers it in Style Setting
   assert.match(css, new RegExp(`body\\.theme-dark,\\nbody\\.theme-dark\\.${className(defaults.dark)} \\{`));
   assert.match(light, new RegExp(`default: ${className(defaults.light)}\\n`));
   assert.match(dark, new RegExp(`default: ${className(defaults.dark)}\\n`));
+});
+
+test("dark palettes can swap document and sidebar backgrounds through a Style Settings toggle", async () => {
+  const css = await generate();
+  assert.match(css, new RegExp(`  - id: ${swapClass}\\n    title: [^\\n]+\\n    description: [^\\n]+\\n    type: class-toggle\\n    default: false\\n\\*/`));
+  for (const p of palettes) {
+    const selector = `\nbody.theme-dark.${swapClass}.${className(p.id)} {\n`;
+    if (p.type === "light") { assert.ok(!css.includes(`.${swapClass}.${className(p.id)}`), p.id); continue; }
+    assert.ok(css.indexOf(selector) > css.lastIndexOf(`\nbody.theme-dark.${className(p.id)} {\n`), p.id);
+    const v = swapVariables(p);
+    assert.equal(v["--background-primary"], p.background.sunken, p.id);
+    assert.equal(v["--background-secondary"], p.background.base, p.id);
+    assert.equal(v["--ribbon-background"], p.background.base, p.id);
+    assert.ok(!("--text-normal" in v) && !("--interactive-accent" in v) && !("--divider-color" in v), p.id);
+  }
 });
 
 test("stylesheet is self-contained and licensed", async () => {

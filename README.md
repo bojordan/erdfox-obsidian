@@ -93,6 +93,10 @@ dividers and the tab, title bar and status bar outlines), which is the border
 blended 65% toward the sidebar background. Content borders such as tables, code
 blocks and checkboxes keep the palette's border color.
 
+The **Lighter sidebar, darker document** toggle in Style Settings works with any
+dark palette: it swaps the document and sidebar backgrounds (and the selection
+colors that go with each), so the sidebar gets the lighter color.
+
 `palettes/upstream.json` lists the variants to vendor and records the
 erdfox-vscode commit they came from. To update them, commit the change in an
 erdfox-vscode clone, then run:
