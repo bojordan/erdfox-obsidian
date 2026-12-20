@@ -46,7 +46,7 @@ for (const p of palettes) {
     assert.equal(v["--code-tag"], p.syntax.tag);
     assert.equal(v["--background-modifier-error"], blend(p.background.base, p.status.error, p.type === "light" ? 0.16 : 0.20));
     assert.equal(v["--table-border-color"], p.border);
-    const chrome = p.type === "light" ? p.border : blend(p.border, p.background.sunken, 0.4);
+    const chrome = p.type === "light" ? p.border : blend(p.border, p.background.sunken, 0.65);
     for (const key of ["--divider-color", "--tab-outline-color", "--titlebar-border-color"]) assert.equal(v[key], chrome, key);
     assert.ok(Object.keys(v).length >= 130);
     assert.ok(Object.values(v).every(value => typeof value === "string" && value.length > 0));

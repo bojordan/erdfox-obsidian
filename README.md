@@ -90,7 +90,7 @@ unchanged in `palettes/` and maps the roles onto Obsidian's CSS variables in
 `scripts/palettes.mjs`. Only two colors are derived there: the tinted status
 backgrounds, and in dark palettes a softer line for workspace chrome (pane
 dividers and the tab, title bar and status bar outlines), which is the border
-blended 40% toward the sidebar background. Content borders such as tables, code
+blended 65% toward the sidebar background. Content borders such as tables, code
 blocks and checkboxes keep the palette's border color.
 
 `palettes/upstream.json` lists the variants to vendor and records the
