@@ -1,8 +1,8 @@
 {
   "name": "erdfox-obsidian",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
-  "description": "Seventeen earthy Erdfox palettes, derived from Nightfox, in one offline Obsidian theme.",
+  "description": "An earthy Obsidian theme with 17 light and dark palettes, clear typography, and bundled fonts. Defaults to Limestone Light and Desert Muted.",
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=20" },

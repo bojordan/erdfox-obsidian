@@ -11,6 +11,8 @@
     body { margin: 0; font: 16px/1.5 var(--font-text-theme); background: var(--background-primary); color: var(--text-normal); }
     header { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border); }
     header strong { font-weight: 600; }
+    .controls { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+    #sidebar-control { white-space: nowrap; }
     select { font: inherit; color: var(--text-normal); background: var(--interactive-normal); border: 1px solid var(--background-modifier-border); border-radius: 4px; padding: 4px 8px; }
     .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
     aside { padding: 24px 16px; background: var(--background-secondary); border-right: 1px solid var(--background-modifier-border); color: var(--text-muted); }
@@ -29,12 +31,12 @@
   </style>
 </head>
 <body class="theme-dark">
-  <header><strong>Erdfox</strong><label>Palette <select id="palette">
+  <header><strong>Erdfox</strong><div class="controls"><label>Palette <select id="palette">
       <optgroup label="Dark">
         <option value="sage" data-mode="dark">Erdfox Sage</option>
         <option value="sage-muted" data-mode="dark">Erdfox Sage Muted</option>
         <option value="desert" data-mode="dark">Erdfox Desert</option>
-        <option value="desert-muted" data-mode="dark">Erdfox Desert Muted</option>
+        <option value="desert-muted" data-mode="dark">Erdfox Desert Muted (default)</option>
         <option value="lichen" data-mode="dark">Erdfox Lichen</option>
         <option value="limestone" data-mode="dark">Erdfox Limestone</option>
         <option value="slate" data-mode="dark">Erdfox Slate</option>
@@ -46,12 +48,12 @@
         <option value="desert-light-soft" data-mode="light">Erdfox Desert Light Soft</option>
         <option value="lichen-light" data-mode="light">Erdfox Lichen Light</option>
         <option value="lichen-light-soft" data-mode="light">Erdfox Lichen Light Soft</option>
-        <option value="limestone-light" data-mode="light">Erdfox Limestone Light</option>
+        <option value="limestone-light" data-mode="light">Erdfox Limestone Light (default)</option>
         <option value="limestone-light-soft" data-mode="light">Erdfox Limestone Light Soft</option>
         <option value="slate-light" data-mode="light">Erdfox Slate Light</option>
         <option value="slate-light-soft" data-mode="light">Erdfox Slate Light Soft</option>
       </optgroup>
-  </select></label></header>
+  </select></label><label id="sidebar-control"><input type="checkbox" id="sidebar-swap" checked> <span id="sidebar-state">Lighter sidebar: ON (default)</span></label></div></header>
   <div class="layout"><aside><div>Notebook</div><div class="active">Welcome</div><div>Daily notes</div><div>Ideas</div><div>Reference</div></aside>
   <main>
     <h1>Room for your thoughts.</h1>
@@ -68,15 +70,23 @@
   </main></div>
   <script>
     const select = document.querySelector("#palette");
+    const swap = document.querySelector("#sidebar-swap");
+    const sidebarControl = document.querySelector("#sidebar-control");
+    const sidebarState = document.querySelector("#sidebar-state");
+    const swapClass = "erdfox-dark-swap";
+    swap.checked = new URLSearchParams(location.search).get("swap") !== "off";
     const apply = id => {
       const option = [...select.options].find(o => o.value === id);
       if (!option) return;
-      document.body.className = `theme-${option.dataset.mode} erdfox-${id}`;
+      document.body.className = `theme-${option.dataset.mode} erdfox-${id} css-settings-manager${swap.checked ? ` ${swapClass}` : ""}`;
+      sidebarControl.hidden = option.dataset.mode !== "dark";
+      sidebarState.textContent = `Lighter sidebar: ${swap.checked ? "ON (default)" : "OFF"}`;
       select.value = id;
     };
     select.addEventListener("change", event => apply(event.target.value));
+    swap.addEventListener("change", () => apply(select.value));
     // Open a specific palette with preview.html#desert-light.
-    apply(location.hash.slice(1) || "sage");
+    apply(location.hash.slice(1) || "desert-muted");
   </script>
 </body>
 </html>

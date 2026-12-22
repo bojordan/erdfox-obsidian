@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdtemp, mkdir, writeFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 import { root, loadPalettes, loadUpstream, parsePalette, variables, swapVariables, swapClass, blend, defaults, className } from "../scripts/palettes.mjs";
 import { generate, generatePreview } from "../scripts/build.mjs";
 import { vendor } from "../scripts/sync.mjs";
@@ -69,12 +70,14 @@ test("stylesheet scopes every palette to its mode and offers it in Style Setting
   assert.match(dark, new RegExp(`default: ${className(defaults.dark)}\\n`));
 });
 
-test("dark palettes can swap document and sidebar backgrounds through a Style Settings toggle", async () => {
+test("dark palettes default to lighter sidebars with and without Style Settings", async () => {
   const css = await generate();
-  assert.match(css, new RegExp(`  - id: ${swapClass}\\n    title: [^\\n]+\\n    description: [^\\n]+\\n    type: class-toggle\\n    default: false\\n\\*/`));
+  assert.match(css, new RegExp(`  - id: ${swapClass}\\n    title: [^\\n]+\\n    description: [^\\n]+\\n    type: class-toggle\\n    default: true\\n\\*/`));
+  const swapSelector = `body.theme-dark:is(.${swapClass}, :not(.css-settings-manager))`;
+  assert.ok(css.includes(`\n${swapSelector},\n${swapSelector}.${className(defaults.dark)} {\n`));
   for (const p of palettes) {
-    const selector = `\nbody.theme-dark.${swapClass}.${className(p.id)} {\n`;
-    if (p.type === "light") { assert.ok(!css.includes(`.${swapClass}.${className(p.id)}`), p.id); continue; }
+    const selector = `\n${swapSelector}.${className(p.id)} {\n`;
+    if (p.type === "light") { assert.ok(!css.includes(selector), p.id); continue; }
     assert.ok(css.indexOf(selector) > css.lastIndexOf(`\nbody.theme-dark.${className(p.id)} {\n`), p.id);
     const v = swapVariables(p);
     assert.equal(v["--background-primary"], p.background.sunken, p.id);
@@ -96,7 +99,42 @@ test("stylesheet is self-contained and licensed", async () => {
 
 test("preview offers every palette with its mode", async () => {
   const html = await generatePreview();
-  for (const p of palettes) assert.ok(html.includes(`<option value="${p.id}" data-mode="${p.type}">${p.name}</option>`), p.id);
+  for (const p of palettes) assert.ok(html.includes(`<option value="${p.id}" data-mode="${p.type}">${p.name}${p.id === defaults[p.type] ? " (default)" : ""}</option>`), p.id);
+  assert.ok(html.includes(`apply(location.hash.slice(1) || "${defaults.dark}");`));
+});
+
+test("preview supports both sidebar layouts and preserves the toggle when switching palettes", async () => {
+  const html = await generatePreview();
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const off of [false, true]) {
+    const listeners = {};
+    const select = {
+      options: palettes.map(p => ({ value: p.id, dataset: { mode: p.type } })),
+      addEventListener: (event, handler) => { listeners.palette = handler; },
+    };
+    const swap = { addEventListener: (event, handler) => { listeners.swap = handler; } };
+    const control = {}, state = {}, body = {};
+    const elements = { "#palette": select, "#sidebar-swap": swap, "#sidebar-control": control, "#sidebar-state": state };
+    runInNewContext(script, {
+      document: { body, querySelector: selector => elements[selector] },
+      location: { hash: "", search: off ? "?swap=off" : "" },
+      URLSearchParams,
+    });
+    assert.equal(select.value, defaults.dark);
+    assert.equal(swap.checked, !off);
+    assert.equal(body.className.includes(swapClass), !off);
+    assert.equal(control.hidden, false);
+    assert.equal(state.textContent, `Lighter sidebar: ${off ? "OFF" : "ON (default)"}`);
+    swap.checked = off;
+    listeners.swap();
+    assert.equal(body.className.includes(swapClass), off);
+    assert.equal(state.textContent, `Lighter sidebar: ${off ? "ON (default)" : "OFF"}`);
+    listeners.palette({ target: { value: defaults.light } });
+    assert.equal(control.hidden, true);
+    listeners.palette({ target: { value: defaults.dark } });
+    assert.equal(control.hidden, false);
+    assert.equal(body.className.includes(swapClass), off);
+  }
 });
 
 test("sync vendors the listed palettes, drops unlisted ones and records the commit", async () => {

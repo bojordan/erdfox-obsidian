@@ -1,30 +1,47 @@
 # Erdfox for Obsidian
 
-The [Erdfox](https://github.com/bojordan/erdfox-vscode) palettes as one
-self-contained Obsidian theme: seven earthy dark palettes and ten light ones,
-with Monaspace Neon code and Mona Sans headings. Erdfox takes
-[Nightfox](https://github.com/EdenEast/nightfox.nvim)'s Nordfox, keeps its
-exact lightness, and shifts its cool Nord blues to earth tones.
+An earthy theme for reading, writing, and code. Choose from seven dark and
+ten light palettes, with clear text, quiet surfaces, Monaspace Neon for code,
+and Mona Sans headings. All fonts are bundled for offline use.
 
-![Erdfox Sage palette preview](screenshot.png)
+## Default palettes
+
+| Desert Muted - default dark | Limestone Light - default light |
+|---|---|
+| ![Default dark: Desert Muted, lighter sidebar ON](screenshot.png) | ![Default light: Limestone Light](screenshots/limestone-light.png) |
+
+Without any plugins, Dark uses Desert Muted and Light uses Limestone Light. To select any
+other palette, use the free [**Style Settings**](https://github.com/mgmeyers/obsidian-style-settings) community plugin; see
+[Choose a palette](#choose-a-palette).
+
+### Desert Muted: sidebar layout
+
+The **Lighter sidebar, darker document** setting changes the layout, not the
+palette. Both previews below use the default dark palette.
+
+| ON (default) - lighter sidebar, darker document | OFF - darker sidebar, lighter document |
+|---|---|
+| ![Desert Muted with lighter sidebar ON](screenshots/desert-muted.png) | ![Desert Muted with lighter sidebar OFF](screenshots/desert-muted-swap-off.png) |
 
 | Base color scheme | Default | Other palettes |
 |---|---|---|
-| Dark | Sage | Sage Muted, Desert, Desert Muted, Lichen, Limestone, Slate |
-| Light | Sage Light | Sage Light Soft, and Desert, Lichen, Limestone and Slate in Light and Light Soft |
+| Dark | Desert Muted | Sage, Sage Muted, Desert, Lichen, Limestone, Slate |
+| Light | Limestone Light | Limestone Light Soft, and Sage, Desert, Lichen and Slate in Light and Light Soft |
 
-The colors are the ones the Erdfox VS Code themes show, so notes and code look
-the same in both apps.
+The [Erdfox palettes](https://github.com/bojordan/erdfox-vscode) bring
+[Nightfox](https://github.com/EdenEast/nightfox.nvim)-derived earth tones to
+Obsidian and VS Code. Dark palettes use a **lighter sidebar and darker
+document** by default. You can reverse that layout in Style Settings.
 
 ## Palettes
 
 ### Dark
 
-| Sage (default) | Sage Muted |
+| Desert Muted (default) | Desert |
 |---|---|
+| ![Desert Muted palette preview](screenshots/desert-muted.png) | ![Desert palette preview](screenshots/desert.png) |
+| **Sage** | **Sage Muted** |
 | ![Sage palette preview](screenshots/sage.png) | ![Sage Muted palette preview](screenshots/sage-muted.png) |
-| **Desert** | **Desert Muted** |
-| ![Desert palette preview](screenshots/desert.png) | ![Desert Muted palette preview](screenshots/desert-muted.png) |
 | **Lichen** | **Limestone** |
 | ![Lichen palette preview](screenshots/lichen.png) | ![Limestone palette preview](screenshots/limestone.png) |
 | **Slate** | |
@@ -42,15 +59,13 @@ flipped: toned paper that keeps the dark palettes' contrast.
 
 | | Light | Light Soft |
 |---|---|---|
-| **Sage** (default: Light) | ![Sage Light palette preview](screenshots/sage-light.png) | ![Sage Light Soft palette preview](screenshots/sage-light-soft.png) |
+| **Limestone** (default: Light) | ![Limestone Light palette preview](screenshots/limestone-light.png) | ![Limestone Light Soft palette preview](screenshots/limestone-light-soft.png) |
+| **Sage** | ![Sage Light palette preview](screenshots/sage-light.png) | ![Sage Light Soft palette preview](screenshots/sage-light-soft.png) |
 | **Desert** | ![Desert Light palette preview](screenshots/desert-light.png) | ![Desert Light Soft palette preview](screenshots/desert-light-soft.png) |
 | **Lichen** | ![Lichen Light palette preview](screenshots/lichen-light.png) | ![Lichen Light Soft palette preview](screenshots/lichen-light-soft.png) |
-| **Limestone** | ![Limestone Light palette preview](screenshots/limestone-light.png) | ![Limestone Light Soft palette preview](screenshots/limestone-light-soft.png) |
 | **Slate** | ![Slate Light palette preview](screenshots/slate-light.png) | ![Slate Light Soft palette preview](screenshots/slate-light-soft.png) |
 
-Without any plugins, Dark uses Sage and Light uses Sage Light. To select any
-other palette, use the free **Style Settings** community plugin; see
-[Choose a palette](#choose-a-palette). The theme does not override your
+The theme does not override your
 reading width or configured body text size. Fonts and their licenses are
 embedded; no network requests are needed.
 
@@ -78,7 +93,12 @@ The two choices are saved independently. Obsidian's base color scheme
 (**Settings -> Appearance -> Base color scheme**) decides which one is shown,
 so you can, for example, use Desert Light Soft by day and Slate at night.
 Changes apply immediately. If you disable Style Settings, the theme returns to
-Sage Light and Sage.
+Limestone Light and Desert Muted, with the lighter sidebar layout enabled.
+
+**Lighter sidebar, darker document** is on by default and affects only dark
+palettes. Turn it off in **Settings -> Style Settings -> Erdfox** to use a
+darker sidebar and lighter document. Saved Style Settings choices take
+precedence over the defaults.
 
 ## How the palettes get here
 
@@ -94,8 +114,9 @@ blended 65% toward the sidebar background. Content borders such as tables, code
 blocks and checkboxes keep the palette's border color.
 
 The **Lighter sidebar, darker document** toggle in Style Settings works with any
-dark palette: it swaps the document and sidebar backgrounds (and the selection
-colors that go with each), so the sidebar gets the lighter color.
+dark palette and is on by default: it swaps the document and sidebar backgrounds
+(and the selection colors that go with each), so the sidebar gets the lighter
+color, even without the plugin.
 
 `palettes/upstream.json` lists the variants to vendor and records the
 erdfox-vscode commit they came from. To update them, commit the change in an
@@ -131,9 +152,14 @@ manual-install folder at `dist\Erdfox\` using an explicit file allowlist.
 Open `preview.html` in a browser for a palette preview; append a palette id to
 open it directly, for example `preview.html#desert-light`. Its sample content
 is synthetic; the images are palette previews, not Obsidian screenshots.
+Dark previews include a **Lighter sidebar** checkbox; append `?swap=off` before
+the palette hash to start with it off, for example
+`preview.html?swap=off#desert-muted`.
 `npm run screenshots` captures every palette at 1024×576 into
 `screenshots\<id>.png` with headless Edge or Chrome (set `BROWSER` to use
-another Chromium browser) and copies Sage to `screenshot.png`.
+another Chromium browser) and copies the default dark palette, Desert Muted, to
+`screenshot.png`. Dark previews use the default lighter sidebar layout.
+It also captures `screenshots\desert-muted-swap-off.png` for the ON/OFF comparison.
 
 ## Publish manually
 

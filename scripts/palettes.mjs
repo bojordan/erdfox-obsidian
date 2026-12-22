@@ -5,7 +5,7 @@ import path from "node:path";
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // The palettes Light and Dark use until another is chosen in Style Settings.
-export const defaults = { light: "sage-light", dark: "sage" };
+export const defaults = { light: "limestone-light", dark: "desert-muted" };
 
 // Erdfox palette schema 1, written by erdfox-vscode's build/generate.mjs.
 export const schema = {

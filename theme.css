@@ -12,7 +12,7 @@ settings:
     title: Light palette
     type: class-select
     allowEmpty: false
-    default: erdfox-sage-light
+    default: erdfox-limestone-light
     options:
       - label: Sage Light
         value: erdfox-sage-light
@@ -38,7 +38,7 @@ settings:
     title: Dark palette
     type: class-select
     allowEmpty: false
-    default: erdfox-sage
+    default: erdfox-desert-muted
     options:
       - label: Sage
         value: erdfox-sage
@@ -56,9 +56,9 @@ settings:
         value: erdfox-slate
   - id: erdfox-dark-swap
     title: Lighter sidebar, darker document (dark palettes)
-    description: Swaps the document and sidebar backgrounds of the dark palette.
+    description: Use a lighter sidebar and darker document. Turn off to reverse them.
     type: class-toggle
-    default: false
+    default: true
 */
 
 body {
@@ -95,7 +95,6 @@ body ::selection {
   color: var(--erdfox-syntax-regexp);
 }
 
-body.theme-dark,
 body.theme-dark.erdfox-sage {
   --background-primary: #303631;
   --background-primary-alt: #303631;
@@ -606,6 +605,7 @@ body.theme-dark.erdfox-desert {
   --callout-blend-mode: normal;
 }
 
+body.theme-dark,
 body.theme-dark.erdfox-desert-muted {
   --background-primary: #343431;
   --background-primary-alt: #343431;
@@ -1286,7 +1286,6 @@ body.theme-dark.erdfox-slate {
   --callout-blend-mode: normal;
 }
 
-body.theme-light,
 body.theme-light.erdfox-sage-light {
   --background-primary: #edf5ef;
   --background-primary-alt: #edf5ef;
@@ -2307,6 +2306,7 @@ body.theme-light.erdfox-lichen-light-soft {
   --callout-blend-mode: normal;
 }
 
+body.theme-light,
 body.theme-light.erdfox-limestone-light {
   --background-primary: #f4f3eb;
   --background-primary-alt: #f4f3eb;
@@ -2987,7 +2987,7 @@ body.theme-light.erdfox-slate-light-soft {
   --callout-blend-mode: normal;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-sage {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-sage {
   --background-primary: #252925;
   --background-primary-alt: #252925;
   --tab-background-active: #252925;
@@ -3012,7 +3012,7 @@ body.theme-dark.erdfox-dark-swap.erdfox-sage {
   --background-modifier-error-rgb: 66, 53, 52;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-sage-muted {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-sage-muted {
   --background-primary: #262828;
   --background-primary-alt: #262828;
   --tab-background-active: #262828;
@@ -3037,7 +3037,7 @@ body.theme-dark.erdfox-dark-swap.erdfox-sage-muted {
   --background-modifier-error-rgb: 60, 56, 57;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-desert {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-desert {
   --background-primary: #2b2720;
   --background-primary-alt: #2b2720;
   --tab-background-active: #2b2720;
@@ -3062,7 +3062,8 @@ body.theme-dark.erdfox-dark-swap.erdfox-desert {
   --background-modifier-error-rgb: 71, 52, 48;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-desert-muted {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)),
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-desert-muted {
   --background-primary: #282825;
   --background-primary-alt: #282825;
   --tab-background-active: #282825;
@@ -3087,7 +3088,7 @@ body.theme-dark.erdfox-dark-swap.erdfox-desert-muted {
   --background-modifier-error-rgb: 62, 56, 54;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-lichen {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-lichen {
   --background-primary: #272826;
   --background-primary-alt: #272826;
   --tab-background-active: #272826;
@@ -3112,7 +3113,7 @@ body.theme-dark.erdfox-dark-swap.erdfox-lichen {
   --background-modifier-error-rgb: 68, 53, 52;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-limestone {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-limestone {
   --background-primary: #292823;
   --background-primary-alt: #292823;
   --tab-background-active: #292823;
@@ -3137,7 +3138,7 @@ body.theme-dark.erdfox-dark-swap.erdfox-limestone {
   --background-modifier-error-rgb: 69, 53, 50;
 }
 
-body.theme-dark.erdfox-dark-swap.erdfox-slate {
+body.theme-dark:is(.erdfox-dark-swap, :not(.css-settings-manager)).erdfox-slate {
   --background-primary: #26282b;
   --background-primary-alt: #26282b;
   --tab-background-active: #26282b;
